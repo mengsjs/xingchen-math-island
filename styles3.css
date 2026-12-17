@@ -1,0 +1,268 @@
+/* ============ 星辰数学岛 3.0：7 堡垒连线 + 动态场景 + 思路卡 ============ */
+.fort-map-screen { height: 100vh; overflow: auto; padding-bottom: 18px; }
+.fort-head {
+  max-width: 1340px; margin: 0 auto; padding: 2px 28px 8px;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+}
+.fort-title { margin: 2px 0 0; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.1; font-weight: 900; }
+.fort-sub { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.fort-summary { display: flex; gap: 8px; }
+.fort-summary-item {
+  min-width: 100px; padding: 9px 13px; text-align: center;
+  border-radius: 16px; background: rgba(6, 18, 48, .72); border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+.fort-summary-item b { display: block; color: var(--gold); font-size: 21px; line-height: 1.15; }
+.fort-summary-item span { color: var(--muted); font-size: 10.5px; }
+
+.fort-stage {
+  position: relative; max-width: 1284px; height: 286px; margin: 0 auto;
+  border-radius: 24px; overflow: hidden; border: 1px solid rgba(120, 195, 255, .22);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
+  background: #071733;
+}
+.fort-stage-bg {
+  position: absolute; inset: 0; background: var(--scene) center/cover no-repeat;
+  filter: brightness(.52) saturate(1.08); transform: scale(1.04);
+  animation: fortBg 20s ease-in-out infinite alternate;
+}
+.fort-stage::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 115%, rgba(92, 225, 230, .15), transparent 46%),
+    linear-gradient(180deg, rgba(3, 10, 28, .1), rgba(3, 10, 28, .62));
+}
+.fort-path {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;
+}
+.fort-path-glow { fill: none; stroke: rgba(255, 209, 102, .28); stroke-width: 10; filter: blur(5px); vector-effect: non-scaling-stroke; }
+.fort-path-line {
+  fill: none; stroke: #ffd166; stroke-width: 2.2; stroke-linecap: round;
+  stroke-dasharray: 5 6; vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 5px rgba(255, 209, 102, .75));
+  animation: fortDash 8s linear infinite;
+}
+@keyframes fortDash { to { stroke-dashoffset: -110; } }
+@keyframes fortBg { from { transform: scale(1.04); } to { transform: scale(1.1); } }
+
+.fort-node {
+  position: absolute; z-index: 3; transform: translate(-50%, -50%);
+  width: 118px; padding: 0; border: 0; background: transparent; color: #fff;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-family: inherit; cursor: pointer; text-align: center;
+}
+.fort-orb {
+  position: relative; width: 72px; height: 72px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--scene) center/cover no-repeat;
+  border: 2px solid var(--c);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .45), 0 0 18px color-mix(in srgb, var(--c) 48%, transparent);
+  transition: transform .25s, box-shadow .25s;
+}
+.fort-orb::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.18), rgba(3, 9, 24, .34));
+}
+.fort-icon { position: relative; z-index: 2; font-size: 19px; font-weight: 900; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .7); }
+.fort-node.is-final .fort-orb { width: 92px; height: 92px; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(255,209,102,.12), 0 0 34px rgba(255,209,102,.55); }
+.fort-node.is-final .fort-icon { font-size: 25px; }
+.fort-orb-ring {
+  position: absolute; inset: -9px; border-radius: 50%; border: 1px dashed rgba(255,255,255,.35);
+  animation: fortSpin 18s linear infinite;
+}
+@keyframes fortSpin { to { transform: rotate(360deg); } }
+.fort-node-name { margin-top: 2px; font-size: 12.5px; font-weight: 900; white-space: nowrap; text-shadow: 0 2px 8px rgba(0,0,0,.9); }
+.fort-node-meta { color: var(--muted); font-size: 10px; white-space: nowrap; text-shadow: 0 1px 6px #000; }
+.fort-node-stars { color: var(--gold); font-size: 10px; line-height: 1; text-shadow: 0 0 8px rgba(255,209,102,.6); }
+.fort-node:hover .fort-orb { transform: translateY(-3px) scale(1.04); }
+.fort-node.active .fort-orb { transform: translateY(-2px) scale(1.08); box-shadow: 0 0 0 5px rgba(255, 209, 102, .16), 0 0 36px var(--c); }
+.fort-node.active .fort-orb-ring { border-color: var(--gold); }
+.fort-node.active .fort-node-name { color: var(--gold); }
+.fort-node.locked { opacity: .5; filter: grayscale(.5); }
+
+.fort-detail {
+  max-width: 1284px; margin: 10px auto 0; padding: 12px 16px 14px;
+  border-radius: 20px; background: rgba(5, 16, 42, .88); border: 1px solid var(--line);
+  box-shadow: 0 12px 30px rgba(0,0,0,.22);
+}
+.fort-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fort-detail-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.fort-detail-title h2 { margin: 0; font-size: 18px; line-height: 1.2; }
+.fort-detail-title p { margin: 2px 0 0; color: var(--muted); font-size: 10.5px; }
+.fort-detail-meta { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.fort-levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 9px; margin-top: 10px; }
+.fort-level {
+  padding: 8px 11px; border-radius: 13px; border: 1px solid rgba(120, 195, 255, .22);
+  background: linear-gradient(180deg, rgba(9, 25, 58, .88), rgba(5, 14, 38, .9));
+  color: #fff; text-align: left; font-family: inherit; cursor: pointer;
+  display: flex; flex-direction: column; gap: 2px; transition: transform .18s, border-color .18s, box-shadow .18s;
+}
+.fort-level:hover { transform: translateY(-2px); border-color: var(--c); box-shadow: 0 8px 22px rgba(0,0,0,.3); }
+.fort-level.passed { border-color: rgba(255, 209, 102, .5); }
+.fort-level.locked { opacity: .55; cursor: not-allowed; filter: grayscale(.35); }
+.fort-level-top { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+.fort-level-num { color: var(--c); font-size: 10px; font-weight: 900; letter-spacing: 1px; }
+.fort-level-state { color: #cfe3ff; font-size: 9.5px; }
+.fort-level.passed .fort-level-state { color: var(--gold); }
+.fort-level-name { font-size: 15px; font-weight: 900; line-height: 1.2; }
+.fort-level-topic { color: var(--c); font-size: 10.5px; font-weight: 700; line-height: 1.3; }
+.fort-level-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; color: var(--muted); font-size: 9.5px; line-height: 1.35; }
+.fort-level-foot > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fort-level-stars { color: rgba(255,255,255,.22); font-size: 11px; white-space: nowrap; }
+.fort-level-stars .on { color: var(--gold); }
+.fort-final-note { flex: 1; display: flex; flex-direction: column; gap: 3px; color: #e9f2ff; }
+.fort-final-note b { color: var(--gold); font-size: 15px; }
+.fort-final-note span { font-size: 10.5px; color: var(--muted); }
+.fort-final-state { color: #ffe4a6 !important; }
+.fort-foot { max-width: 1284px; margin: 10px auto 0; display: flex; justify-content: space-between; gap: 12px; color: #6e84a8; font-size: 11px; padding: 0 4px; }
+
+/* 方法卡 */
+.method-btn {
+  padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(92, 225, 230, .32);
+  background: rgba(92, 225, 230, .1); color: #dffbff; font-family: inherit;
+  font-size: 10.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.method-btn:hover { background: rgba(92, 225, 230, .2); border-color: var(--cyan); }
+.method-strip {
+  margin: 5px 0 6px; padding: 8px 11px; border-radius: 12px;
+  background: rgba(92, 225, 230, .07); border: 1px solid rgba(92, 225, 230, .2);
+  color: #d8fbff; font-size: 12.5px; line-height: 1.45;
+}
+.method-strip b { color: var(--cyan); }
+.method-steps { margin: 10px 0 12px; padding: 0 0 0 4px; list-style: none; counter-reset: mstep; }
+.method-steps li { position: relative; padding-left: 30px; margin: 7px 0; color: #d6e4f7; font-size: 13px; line-height: 1.6; counter-increment: mstep; }
+.method-steps li::before {
+  content: counter(mstep); position: absolute; left: 0; top: 1px; width: 20px; height: 20px;
+  border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 900;
+  color: #06202a; background: var(--cyan);
+}
+.method-example {
+  margin: 8px 0; padding: 10px 12px; border-radius: 12px;
+  background: rgba(255, 209, 102, .08); border: 1px solid rgba(255, 209, 102, .24);
+  color: #ffe9b8; font-size: 12px; line-height: 1.6;
+}
+.method-example b { color: var(--gold); }
+.method-trap {
+  margin: 8px 0; padding: 9px 12px; border-radius: 12px;
+  background: rgba(255, 122, 168, .08); border: 1px solid rgba(255, 122, 168, .24);
+  color: #ffd8e4; font-size: 11.5px; line-height: 1.55;
+}
+.method-trap b { color: var(--pink); }
+.teach-head { margin: 9px 0 4px; color: var(--gold); font-size: 12px; font-weight: 900; letter-spacing: .4px; }
+ol.mini-concepts { counter-reset: cstep; gap: 6px; }
+ol.mini-concepts li { padding-left: 25px; counter-increment: cstep; }
+ol.mini-concepts li::before {
+  content: counter(cstep); top: 0; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--c, var(--cyan)); color: #06101f; display: grid; place-items: center;
+  font-size: 9px; font-weight: 900; line-height: 1;
+}
+
+/* 动态场景 */
+.arena { position: relative; overflow: hidden; }
+.arena .scene-fx { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.fx-aurora {
+  position: absolute; inset: -24%;
+  background:
+    radial-gradient(circle at 72% 26%, color-mix(in srgb, var(--c) 42%, transparent), transparent 44%),
+    radial-gradient(circle at 28% 76%, rgba(92, 225, 230, .22), transparent 45%),
+    linear-gradient(130deg, rgba(255, 122, 168, .1), transparent 40%);
+  filter: blur(12px); animation: fxAurora 12s ease-in-out infinite alternate;
+}
+@keyframes fxAurora { from { transform: translate3d(-3%, 2%, 0) scale(1.02); opacity: .8; } to { transform: translate3d(4%, -3%, 0) scale(1.12); opacity: 1; } }
+.fx-orbit { position: absolute; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, .22); animation: fxOrbit 26s linear infinite; }
+.fx-orbit.one { width: 360px; height: 360px; left: 12%; top: -8%; transform: rotate(-18deg); }
+.fx-orbit.two { width: 520px; height: 520px; left: 4%; top: -24%; border-color: rgba(255, 209, 102, .18); animation-duration: 42s; animation-direction: reverse; }
+@keyframes fxOrbit { to { transform: rotate(342deg); } }
+.fx-planet {
+  position: absolute; width: 58px; height: 58px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #e6faff, var(--c) 55%, #172052);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--c) 55%, transparent);
+  animation: fxFloat 10s ease-in-out infinite; opacity: .9;
+}
+.fx-planet.small { width: 28px; height: 28px; right: 14%; top: 14%; animation-duration: 14s; opacity: .72; }
+.fx-planet:not(.small) { left: 8%; top: 18%; }
+@keyframes fxFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-14px) rotate(8deg); } }
+.fx-spark { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px #fff; animation: fxTwinkle 2.8s ease-in-out infinite; }
+.fx-spark.s1 { left: 18%; top: 28%; animation-delay: .2s; }
+.fx-spark.s2 { left: 70%; top: 18%; animation-delay: 1s; width: 3px; height: 3px; }
+.fx-spark.s3 { left: 82%; top: 56%; animation-delay: 1.8s; }
+.fx-spark.s4 { left: 32%; top: 74%; animation-delay: .7s; width: 2px; height: 2px; }
+@keyframes fxTwinkle { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.4); } }
+.boss-wrap { position: relative; z-index: 3; }
+.boss-svg { animation: bossIdle 4.6s ease-in-out infinite; transform-origin: 50% 80%; }
+@keyframes bossIdle { 0%, 100% { transform: translateY(0) rotate(-.5deg); } 50% { transform: translateY(-7px) rotate(.6deg); } }
+.boss-wrap.hit .boss-svg { animation: bossHit .5s ease-out; }
+@keyframes bossHit {
+  0% { transform: scale(1.04); filter: brightness(2) saturate(1.4); }
+  35% { transform: translateX(-8px) scale(.98); filter: brightness(1.4); }
+  100% { transform: scale(1); filter: none; }
+}
+.boss-wrap.shielded .boss-svg { animation: shieldPulse .6s ease-out; }
+@keyframes shieldPulse {
+  0% { filter: drop-shadow(0 0 0 rgba(92, 225, 230, 0)); }
+  40% { filter: drop-shadow(0 0 26px rgba(92, 225, 230, .9)); }
+  100% { filter: drop-shadow(0 0 0 rgba(92, 225, 230, 0)); }
+}
+.math-beam {
+  position: absolute; z-index: 8; left: 33%; top: 57%; width: 30%; height: 7px; border-radius: 99px;
+  background: linear-gradient(90deg, rgba(92,225,230,0), #dffbff 28%, var(--gold) 68%, rgba(255,209,102,0));
+  box-shadow: 0 0 18px rgba(255, 209, 102, .9), 0 0 40px rgba(92, 225, 230, .55);
+  transform-origin: left center; transform: rotate(-16deg) scaleX(0); pointer-events: none;
+  animation: beamFly .55s ease-out forwards;
+}
+.math-beam::after {
+  content: ""; position: absolute; right: -6px; top: 50%; width: 16px; height: 16px; margin-top: -8px;
+  border-radius: 50%; background: #fff; box-shadow: 0 0 16px #fff, 0 0 30px var(--gold);
+}
+@keyframes beamFly {
+  0% { transform: rotate(-16deg) scaleX(0); opacity: 0; }
+  25% { opacity: 1; }
+  75% { transform: rotate(-16deg) scaleX(1); opacity: 1; }
+  100% { transform: rotate(-16deg) scaleX(1.1); opacity: 0; }
+}
+
+/* 家长报告用 7 堡垒概览 */
+.report-forts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+.report-fort { padding: 8px 10px; border-radius: 12px; background: rgba(4, 12, 34, .55); border: 1px solid rgba(120,195,255,.14); }
+.report-fort b { display: block; font-size: 12px; }
+.report-fort small { color: var(--muted); font-size: 10px; }
+
+.share-url { margin: 12px 0 4px; padding: 12px 14px; border-radius: 12px; background: rgba(4, 12, 34, .72); border: 1px solid rgba(120,195,255,.28); color: #d6ecff; font-size: 12px; line-height: 1.55; word-break: break-all; user-select: all; }
+
+@media (max-width: 900px) {
+  .fort-stage { height: 286px; }
+  .fort-node { width: 84px; }
+  .fort-orb { width: 54px; height: 54px; }
+  .fort-node.is-final .fort-orb { width: 64px; height: 64px; }
+  .fort-node-name { font-size: 10.5px; }
+  .fort-node-meta { font-size: 9px; }
+  .fort-levels { grid-template-columns: 1fr 1fr; }
+  .fort-summary { width: 100%; }
+  .fort-summary-item { flex: 1; min-width: 0; }
+  .fort-detail-head { align-items: flex-start; }
+  .fort-detail-title h2 { font-size: 15px; }
+  .fort-detail-meta { font-size: 10px; }
+  .fort-level { padding: 7px 8px; }
+  .fort-level-name { font-size: 13px; }
+}
+
+/* 手机端：分享/微信内打开的可玩布局 */
+@media (max-width: 700px) {
+  .topbar { height: 58px; padding: 0 10px; }
+  .brand { font-size: 16px; gap: 6px; white-space: nowrap; }
+  .brand .mark { width: 20px; height: 20px; }
+  .brand small { display: none; }
+  .top-actions { gap: 5px; }
+  .icon-btn { height: 34px; min-width: 34px; padding: 0 8px; font-size: 11px; white-space: nowrap; }
+  .game-screen { height: auto; min-height: 100vh; overflow: auto; }
+  .game-main { display: flex; flex-direction: column; gap: 10px; padding: 0 8px 16px; }
+  .arena { order: -1; display: flex; height: 148px; min-height: 148px; flex: 0 0 148px; padding: 6px; }
+  .arena .speech, .arena .guide-bubble, .arena .mascot, .arena .hero { display: none; }
+  .arena .boss-wrap { width: 108px; margin-top: 18px; }
+  .arena .boss-name { font-size: 10px; }
+  .arena-top { top: 6px; left: 8px; right: 8px; }
+  .question-panel { overflow: visible; padding: 12px 14px 16px; }
+  .fort-stage { padding: 0 18px; }
+  .fort-node[data-fort="1"] { left: 14% !important; }
+  .fort-node[data-fort="7"] { left: 86% !important; }
+}
