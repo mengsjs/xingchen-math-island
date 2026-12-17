@@ -272,3 +272,6 @@ ol.mini-concepts li::before {
 .share-qr-wrap span{color:#c6d8f5;font-size:13px;line-height:1.5}
 @media (max-width:520px){.share-qr{width:96px;height:96px}.share-qr-wrap{gap:10px}}
 
+
+@media (max-width:520px){.modal{padding:20px 18px}.modal h2{font-size:24px}}
+
