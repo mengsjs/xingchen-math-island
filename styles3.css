@@ -1,4 +1,4 @@
-/* ============ 星辰数学岛 3.0：7 堡垒连线 + 动态场景 + 思路卡 ============ */
+﻿/* ============ 星辰数学岛 3.0：7 堡垒连线 + 动态场景 + 思路卡 ============ */
 .fort-map-screen { height: 100vh; overflow: auto; padding-bottom: 18px; }
 .fort-head {
   max-width: 1340px; margin: 0 auto; padding: 2px 28px 8px;
@@ -271,3 +271,4 @@ ol.mini-concepts li::before {
 .share-qr{width:120px;height:120px;border-radius:12px;background:#fff;padding:6px}
 .share-qr-wrap span{color:#c6d8f5;font-size:13px;line-height:1.5}
 @media (max-width:520px){.share-qr{width:96px;height:96px}.share-qr-wrap{gap:10px}}
+
