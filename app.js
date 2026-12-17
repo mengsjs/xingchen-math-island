@@ -1206,7 +1206,7 @@ const STAR_TOTAL = XC.LEVELS.length * 3;
       <div class="modal-kicker">分享给好友</div>
       <h2>把游戏发给微信好友</h2>
       <p>${online ? '复制链接，打开微信发给好友；对方在微信里点开就能玩。' : '当前是本地文件。请把在线版链接发给好友；要用微信直接打开，请先打开在线版再分享。'}</p>
-      ${online ? `<div class="share-url">${esc(url)}</div>` : ''}
+      ${online ? `<div class="share-url">${esc(url)}</div><div class="share-qr-wrap"><img class="share-qr" src="assets/qr.png" alt="微信扫码打开"><span>微信扫码，直接打开</span></div>` : ''}
       <div class="modal-actions">
         ${online ? '<button class="btn btn-primary" data-action="copy-link">复制链接</button>' : ''}
         <button class="btn btn-ghost" data-action="close-modal">关闭</button>
